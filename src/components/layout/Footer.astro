@@ -1,0 +1,297 @@
+---
+import { companyInfo } from "../../data/about";
+
+const currentYear = new Date().getFullYear();
+
+const navigation = [
+  { label: "Inicio", href: "#inicio" },
+  { label: "Servicios", href: "#servicios" },
+  { label: "Soluciones", href: "#soluciones" },
+  { label: "Cómo trabajamos", href: "#como-trabajamos" },
+];
+
+const companyLinks = [
+  { label: "Nosotros", href: "#nosotros" },
+  { label: "Contacto", href: "#contacto" },
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+
+    <div class="footer-grid">
+
+      <!-- Identidad corporativa -->
+      <div class="footer-brand">
+        <a
+          href="#inicio"
+          class="brand-name"
+          aria-label="SoftCorex Solutions - Ir al inicio"
+        >
+          SoftCorex
+          <span>Solutions</span>
+        </a>
+
+        <p class="brand-slogan">
+          {companyInfo.slogan}
+        </p>
+
+        <p class="brand-description">
+          Soluciones tecnológicas orientadas al
+          desarrollo empresarial, la integración
+          de sistemas y la modernización de procesos.
+        </p>
+      </div>
+
+      <!-- Navegación -->
+      <nav
+        class="footer-column"
+        aria-label="Navegación del pie de página"
+      >
+        <h2>Explorar</h2>
+
+        <ul>
+          {navigation.map((item) => (
+            <li>
+              <a href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <!-- Empresa -->
+      <nav
+        class="footer-column"
+        aria-label="Información de la empresa"
+      >
+        <h2>Empresa</h2>
+
+        <ul>
+          {companyLinks.map((item) => (
+            <li>
+              <a href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <!-- Información -->
+      <div class="footer-column">
+        <h2>Información</h2>
+
+        <p class="location">
+          Guatemala
+        </p>
+
+        <p class="contact-note">
+          ¿Tienes un proyecto en mente?
+        </p>
+
+        <a href="#contacto" class="contact-link">
+          Hablemos de tu proyecto
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>
+        © {currentYear} {companyInfo.name}.
+        Todos los derechos reservados.
+      </p>
+
+      <a href="/privacidad/" class="privacy-link">
+        Aviso de privacidad
+      </a>
+    </div>
+
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-top: 4.5rem;
+    background: var(--color-primary);
+    color: var(--color-white);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 2fr)
+      repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding-bottom: 4rem;
+  }
+
+  /* Identidad */
+
+  .footer-brand {
+    min-width: 0;
+    max-width: 340px;
+  }
+
+  .brand-name {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .brand-name span {
+    color: var(--color-accent);
+  }
+
+  .brand-slogan {
+    margin: 1rem 0;
+    color: var(--color-accent);
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .brand-description {
+    color: #d7e7ef;
+    font-size: 0.92rem;
+    line-height: 1.8;
+  }
+
+  /* Columnas */
+
+  .footer-column {
+    min-width: 0;
+  }
+
+  .footer-column h2 {
+    margin: 0 0 1.5rem;
+    color: var(--color-white);
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .footer-column ul {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-column a {
+    color: #d7e7ef;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .footer-column a:hover {
+    color: var(--color-accent);
+  }
+
+  .location {
+    margin: 0 0 1.5rem;
+    color: #d7e7ef;
+    font-size: 0.92rem;
+  }
+
+  .contact-note {
+    margin: 0 0 0.75rem;
+    color: var(--color-white);
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .footer-column .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  /* Barra inferior */
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .footer-bottom p {
+    margin: 0;
+    color: #d7e7ef;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .privacy-link {
+    color: #d7e7ef;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .privacy-link:hover {
+    color: var(--color-accent);
+  }
+
+  /* Accesibilidad */
+
+  .site-footer a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  /* Tablet */
+
+  @media (max-width: 1000px) {
+    .footer-grid {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+
+  /* Móvil */
+
+  @media (max-width: 640px) {
+    .site-footer {
+      padding-top: 3.5rem;
+    }
+
+    .footer-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+      padding-bottom: 3rem;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .brand-name {
+      font-size: 1.4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-column a {
+      transition: none;
+    }
+  }
+</style>

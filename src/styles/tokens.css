@@ -1,0 +1,39 @@
+
+:root {
+  /* Identidad corporativa */
+  --color-primary: #102A43;
+  --color-secondary: #167D91;
+  --color-accent: #39C6BD;
+  --color-background: #F3F7FA;
+  --color-neutral: #6B7280;
+
+  /* Colores funcionales */
+  --color-white: #FFFFFF;
+  --color-text: #102A43;
+  --color-text-muted: #6B7280;
+  --color-border: #DCE5EC;
+
+  /* Tipografía */
+  --font-heading: "Manrope", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Espaciado */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Layout */
+  --container-max-width: 1200px;
+  --header-height: 80px;
+
+  /* Bordes */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+}

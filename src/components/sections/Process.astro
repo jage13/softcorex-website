@@ -1,0 +1,312 @@
+---
+import { processSteps } from "../../data/processSteps";
+---
+
+<section
+  id="como-trabajamos"
+  class="process-section"
+  aria-labelledby="process-title"
+>
+  <div class="container">
+    <div class="section-heading">
+      <p class="eyebrow">NUESTRA FORMA DE TRABAJO</p>
+
+      <h2 id="process-title">
+        De una necesidad a una
+        <span>solución bien estructurada.</span>
+      </h2>
+
+      <p class="section-description">
+        Seguimos un proceso organizado y adaptable para
+        comprender cada desafío, definir una solución viable
+        y acompañar su implementación.
+      </p>
+    </div>
+
+    <ol class="process-grid">
+      {processSteps.map((step) => (
+        <li class="process-step">
+          <div class="step-number" aria-hidden="true">
+            {step.number}
+          </div>
+
+          <div class="step-content">
+            <h3>{step.title}</h3>
+
+            <p class="step-description">
+              {step.description}
+            </p>
+
+            <ul class="step-activities">
+              {step.activities.map((activity) => (
+                <li>{activity}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="process-footer">
+      <div class="footer-copy">
+        <h3>Comencemos por entender tu necesidad.</h3>
+        <p>
+          Cada proyecto inicia con una conversación para
+          identificar objetivos, prioridades y posibilidades.
+        </p>
+      </div>
+
+      <a href="#contacto" class="process-cta">
+        Solicitar diagnóstico
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process-footer .process-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+
+    flex-shrink: 0;
+    width: fit-content;
+    min-height: 48px;
+    padding: 0.95rem 1.5rem;
+
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .process-footer .process-cta:hover {
+    background-color: var(--color-white);
+    border-color: var(--color-white);
+    color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  .process-footer .process-cta:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  .process-section {
+    padding-block: 6rem;
+    background: var(--color-white);
+    scroll-margin-top: calc(var(--header-height) + 16px);
+  }
+
+  .section-heading {
+    max-width: 800px;
+    margin-bottom: 3.5rem;
+  }
+
+  .eyebrow {
+    color: var(--color-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  h2 {
+    margin-block: 1rem;
+    color: var(--color-primary);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.2;
+  }
+
+  h2 span {
+    display: block;
+    color: var(--color-secondary);
+  }
+
+  .section-description {
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+  }
+
+  
+/* ==========================================
+   PROCESO - ESTRUCTURA RESPONSIVE
+========================================== */
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.process-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Numeración centrada */
+.step-number {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  margin: 0 auto 1.5rem;
+  border: 2px solid var(--color-secondary);
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-secondary);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+/* Línea de conexión para escritorio */
+.process-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  width: calc(100% + 1.25rem);
+  height: 2px;
+  background: var(--color-border);
+}
+
+/* Tarjetas con crecimiento natural */
+.step-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.step-content h3 {
+  margin: 0 0 1rem;
+  min-height: 0;
+  color: var(--color-primary);
+  font-size: 1.08rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.step-description {
+  margin: 0 0 1.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+.step-activities {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.step-activities li {
+  margin-bottom: 0.65rem;
+  color: var(--color-text);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.step-activities li::marker {
+  color: var(--color-secondary);
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 1100px) {
+  .process-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .process-step::before {
+    display: none;
+  }
+}
+
+/* ==========================================
+   MÓVIL
+========================================== */
+
+@media (max-width: 640px) {
+  .process-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .process-step {
+    width: 100%;
+  }
+
+  .step-number {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 1rem;
+  }
+
+  .step-content {
+    padding: 1.5rem;
+  }
+
+  .step-content h3 {
+    font-size: 1.15rem;
+  }
+
+  .step-description {
+    font-size: 0.95rem;
+  }
+
+  .step-activities li {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 640px) {
+  .process-footer .process-cta {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-footer .process-cta {
+    transition: none;
+  }
+
+  .process-footer .process-cta:hover {
+    transform: none;
+  }
+}
+
+</style>

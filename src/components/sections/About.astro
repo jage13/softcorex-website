@@ -1,0 +1,322 @@
+---
+import {
+  companyInfo,
+  companyPrinciples,
+} from "../../data/about";
+---
+
+<section
+  id="nosotros"
+  class="about-section"
+  aria-labelledby="about-title"
+>
+  <div class="container">
+
+    <div class="about-intro">
+      <div class="about-heading">
+        <p class="eyebrow">SOBRE NOSOTROS</p>
+
+        <h2 id="about-title">
+          Tecnología con propósito.
+          <span>Soluciones con enfoque empresarial.</span>
+        </h2>
+      </div>
+
+      <div class="about-description">
+        <p>{companyInfo.introduction}</p>
+        <p>{companyInfo.approach}</p>
+      </div>
+    </div>
+
+    <div class="identity-grid">
+      <article class="identity-card">
+        <div class="card-top">
+          <span class="card-number">01</span>
+          <h3>Nuestra misión</h3>
+        </div>
+
+        <p>{companyInfo.mission}</p>
+      </article>
+
+      <article class="identity-card">
+        <div class="card-top">
+          <span class="card-number">02</span>
+          <h3>Nuestra visión</h3>
+        </div>
+
+        <p>{companyInfo.vision}</p>
+      </article>
+    </div>
+
+    <div class="principles-section">
+      <div class="principles-heading">
+        <p class="eyebrow">NUESTROS PRINCIPIOS</p>
+
+        <h3>
+          La forma en que abordamos
+          cada desafío tecnológico.
+        </h3>
+      </div>
+
+      <div class="principles-grid">
+        {companyPrinciples.map((principle) => (
+          <article class="principle-card">
+            <span class="principle-number">
+              {principle.id}
+            </span>
+
+            <h4>{principle.title}</h4>
+
+            <p>{principle.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div class="about-footer">
+      <p>{companyInfo.slogan}</p>
+
+      <a href="#contacto" class="about-cta">
+        Hablemos de tu proyecto
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .about-section {
+    padding-block: 6rem;
+    background: var(--color-background);
+    scroll-margin-top: calc(var(--header-height) + 16px);
+  }
+
+  .about-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin-bottom: 3rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--color-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  h2 {
+    margin-block: 1rem;
+    color: var(--color-primary);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.2;
+  }
+
+  h2 span {
+    display: block;
+    color: var(--color-secondary);
+  }
+
+  .about-description p {
+    margin: 0 0 1.25rem;
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+  }
+
+  /* Misión y visión */
+
+  .identity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .identity-card {
+    min-width: 0;
+    padding: 2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 800;
+  }
+
+  .identity-card h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 1.25rem;
+  }
+
+  .identity-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.8;
+  }
+
+  /* Principios */
+
+  .principles-section {
+    margin-top: 5rem;
+  }
+
+  .principles-heading {
+    max-width: 650px;
+    margin-bottom: 2rem;
+  }
+
+  .principles-heading h3 {
+    margin: 1rem 0 0;
+    color: var(--color-primary);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1.3;
+  }
+
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .principle-card {
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+  }
+
+  .principle-number {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+    color: var(--color-secondary);
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .principle-card h4 {
+    margin: 0 0 0.75rem;
+    color: var(--color-primary);
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+
+  .principle-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  /* Cierre de sección */
+
+  .about-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: 4rem;
+    padding: 2rem;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+  }
+
+  .about-footer p {
+    margin: 0;
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-weight: 700;
+  }
+
+  .about-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    min-height: 48px;
+    padding: 0.9rem 1.4rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-primary);
+    font-weight: 800;
+    text-align: center;
+    transition: background 0.2s ease;
+  }
+
+  .about-cta:hover {
+    background: var(--color-white);
+  }
+
+  /* Tablet */
+
+  @media (max-width: 1000px) {
+    .about-intro {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .principles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Móvil */
+
+  @media (max-width: 640px) {
+    .about-section {
+      padding-block: 4rem;
+    }
+
+    .identity-grid,
+    .principles-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .identity-card {
+      padding: 1.5rem;
+    }
+
+    .principles-section {
+      margin-top: 3.5rem;
+    }
+
+    .about-footer {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 1.5rem;
+    }
+
+    .about-cta {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-cta {
+      transition: none;
+    }
+  }
+</style>
