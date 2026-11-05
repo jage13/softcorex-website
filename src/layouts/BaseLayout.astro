@@ -4,23 +4,107 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const {
-  title = "SoftCorex Solutions | Consultoría y soluciones tecnológicas",
-  description = "Diseñamos e implementamos soluciones tecnológicas que optimizan procesos, integran sistemas y mejoran la gestión de información empresarial.",
+  title = "SoftCorex Solutions | Desarrollo de Software y Consultoría Tecnológica",
+  description = "Desarrollamos soluciones empresariales, integramos sistemas y automatizamos procesos para mejorar la eficiencia operativa de las organizaciones.",
+  noindex = false,
 } = Astro.props;
+
+const siteUrl =
+  "https://softcorex-website.softcorexsolutions.workers.dev";
+
+const canonicalUrl = new URL(
+  Astro.url.pathname,
+  siteUrl
+).toString();
 ---
 
 <!doctype html>
 <html lang="es">
   <head>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#102A43" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg"
+    />
+
     <title>{title}</title>
+
+    <meta
+      name="description"
+      content={description}
+    />
+
+    <meta
+      name="theme-color"
+      content="#102A43"
+    />
+
+    <meta
+      name="robots"
+      content={noindex ? "noindex, follow" : "index, follow"}
+    />
+
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_GT" />
+    <meta
+      property="og:site_name"
+      content="SoftCorex Solutions"
+    />
+    <meta property="og:title" content={title} />
+    <meta
+      property="og:description"
+      content={description}
+    />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta
+      property="og:image"
+      content={`${siteUrl}/images/og/softcorex-social.png`}
+    />
+
+    <meta
+      property="og:image:width"
+      content="1200"
+    />
+    <meta
+      property="og:image:height"
+      content="630"
+    />
+
+    <meta
+      property="og:image:alt"
+      content="SoftCorex Solutions - Tecnología que transforma operaciones"
+    />
+
+    <!-- Twitter / X -->
+    <meta
+      name="twitter:card"
+      content="summary_large_image"
+    />
+    <meta
+      name="twitter:title"
+      content={title}
+    />
+    <meta
+      name="twitter:image"
+      content={`${siteUrl}/images/og/softcorex-social.png`}
+    />
+    <meta
+      name="twitter:description"
+      content={description}
+    />
   </head>
 
   <body>
