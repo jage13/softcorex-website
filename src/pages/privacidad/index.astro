@@ -1,0 +1,87 @@
+---
+import BaseLayout from "../../../src/layouts/BaseLayout.astro";
+import Header from "../../../src/components/layout/Header.astro";
+import Footer from "../../../src/components/layout/Footer.astro";
+import PrivacyContent from "../../../src/components/legal/PrivacyContent.astro";
+
+const lastUpdated = "30 de octubre de 2026";
+---
+
+<BaseLayout>
+  <Header />
+
+  <main class="privacy-page">
+    <div class="container privacy-container">
+      <header class="privacy-header">
+        <p class="eyebrow">
+          INFORMACIÓN Y TRANSPARENCIA
+        </p>
+
+        <h1>Aviso de privacidad</h1>
+
+        <p class="privacy-intro">
+          Conoce cómo SoftCorex Solutions utiliza
+          la información que recibe mediante
+          sus canales de contacto.
+        </p>
+
+        <p class="last-updated">
+          Última actualización: {lastUpdated}
+        </p>
+      </header>
+
+      <PrivacyContent />
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .privacy-page {
+    padding-block: 5rem 6rem;
+    background: var(--color-background);
+  }
+
+  .privacy-container {
+    max-width: 900px;
+  }
+
+  .privacy-header {
+    margin-bottom: 3rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--color-secondary);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  h1 {
+    margin: 1rem 0 1.5rem;
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    line-height: 1.15;
+  }
+
+  .privacy-intro {
+    color: var(--color-text);
+    font-size: 1.05rem;
+    line-height: 1.8;
+  }
+
+  .last-updated {
+    margin-top: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 640px) {
+    .privacy-page {
+      padding-block: 3.5rem 4rem;
+    }
+  }
+</style>

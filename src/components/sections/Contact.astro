@@ -1,5 +1,6 @@
 ---
 import { services } from "../../data/services";
+import PrivacyModal from "../forms/PrivacyModal.astro";
 ---
 
 <section
@@ -153,7 +154,12 @@ import { services } from "../../data/services";
                 <option value={service.id}>
                   {service.title}
                 </option>
+              
               ))}
+              
+              <option value="privacidad">
+                Solicitud sobre datos personales
+              </option>
 
               <option value="GENERAL">
                 Consulta general
@@ -203,11 +209,22 @@ import { services } from "../../data/services";
               required
             />
 
-            <label for="contact-consent">
-              Autorizo el uso de los datos proporcionados
-              exclusivamente para atender esta consulta.
-              <span>*</span>
-            </label>
+            <div class="consent-text">
+              <label for="contact-consent">
+                Autorizo el tratamiento de los datos proporcionados
+                para atender mi consulta, conforme al
+              </label>{" "}
+              <button
+                type="button"
+                id="open-privacy"
+                class="privacy-trigger"
+                aria-haspopup="dialog"
+                aria-controls="privacy-dialog"
+              >
+                Aviso de privacidad
+              </button>.
+              <span class="required-mark" aria-hidden="true"> *</span>
+            </div>
           </div>
 
           <button
@@ -235,8 +252,14 @@ import { services } from "../../data/services";
     </div>
   </div>
 </section>
+<PrivacyModal />
+
 
 <script>
+  import { submitContactForm } from "../../lib/contact";
+
+  const FORM_ENDPOINT = "https://formspree.io/f/xqppdykd";
+
   const form = document.querySelector<HTMLFormElement>(
     "#contact-form"
   );
@@ -245,7 +268,11 @@ import { services } from "../../data/services";
     "#contact-status"
   );
 
-  form?.addEventListener("submit", (event) => {
+  const submitButton = form?.querySelector<HTMLButtonElement>(
+    'button[type="submit"]'
+  );
+
+  form?.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!form.checkValidity()) {
@@ -253,9 +280,54 @@ import { services } from "../../data/services";
       return;
     }
 
-    if (status) {
-      status.textContent =
-        "El formulario es válido. La recepción de consultas todavía no está habilitada; no se ha enviado ningún mensaje.";
+    if (!status) return;
+
+    const formData = new FormData(form);
+
+    const data = {
+      name: String(formData.get("name") ?? ""),
+      company: String(formData.get("company") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      service: String(formData.get("service") ?? ""),
+      message: String(formData.get("message") ?? ""),
+      consent: formData.get("consent") === "on",
+      website: String(formData.get("website") ?? ""),
+    };
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Enviando consulta...";
+    }
+
+    status.textContent = "Procesando tu consulta...";
+
+    try {
+      const result = await submitContactForm(
+        FORM_ENDPOINT,
+        data
+      );
+
+      status.textContent = result.message;
+      
+      status.classList.toggle(
+        "is-success",
+        result.success
+      );
+
+      status.classList.toggle(
+        "is-error",
+        !result.success
+      );
+
+      if (result.success) {
+        form.reset();
+      }
+  
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Enviar consulta →";
+      }
     }
   });
 </script>
@@ -562,4 +634,61 @@ import { services } from "../../data/services";
       width: 100%;
     }
   }
+  .consent-text {
+    color: var(--color-text);
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .consent-text label {
+    display: inline;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .privacy-trigger {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-secondary);
+    font: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .privacy-trigger:hover {
+    color: var(--color-primary);
+  }
+
+  .privacy-trigger:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 3px;
+  }
+
+  .required-mark {
+    color: #b42318;
+    font-weight: 700;
+  }
+
+  .form-status.is-success {
+    color: #166534;
+    font-weight: 700;
+  }
+
+  .form-status.is-error {
+    color: #b42318;
+    font-weight: 700;
+  }
+
+  .submit-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+
 </style>
