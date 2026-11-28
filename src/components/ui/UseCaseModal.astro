@@ -1,0 +1,464 @@
+---
+import ServiceIcon from "./ServiceIcon.astro";
+import type { Service } from "../../data/services";
+import type { UseCase } from "../../data/useCases";
+
+interface Props {
+  service: Service;
+  useCase: UseCase;
+}
+
+const { service, useCase } = Astro.props;
+const modalId = `use-case-dialog-${service.id.toLowerCase()}`;
+---
+
+<dialog
+  id={modalId}
+  class="use-case-dialog"
+  data-use-case-dialog
+  aria-labelledby={`${modalId}-title`}
+  aria-describedby={`${modalId}-description`}
+>
+  <div class="modal-layout">
+
+    <!-- Encabezado -->
+    <header class="modal-header">
+      <div class="modal-heading">
+        <div class="modal-icon">
+          <ServiceIcon name={service.icon} size={28} />
+        </div>
+
+        <div>
+          <p class="modal-eyebrow">
+            CASO DE USO ILUSTRATIVO
+          </p>
+
+          <h2 id={`${modalId}-title`}>
+            {useCase.title}
+          </h2>
+
+          <p
+            id={`${modalId}-description`}
+            class="modal-description"
+          >
+            {service.title}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        data-close-use-case
+        aria-label="Cerrar caso de uso"
+        autofocus
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+
+    <!-- Contenido -->
+    <div class="modal-body">
+
+      <section class="case-block">
+        <div class="case-heading">
+          <div class="case-icon">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5" />
+              <circle cx="12" cy="12" r="1" />
+            </svg>
+          </div>
+
+          <h3>El desafío</h3>
+        </div>
+
+        <p>{useCase.problem}</p>
+      </section>
+
+      <section class="case-block">
+        <div class="case-heading">
+          <div class="case-icon">
+            <ServiceIcon name="consulting" size={22} />
+          </div>
+
+          <h3>Nuestra propuesta</h3>
+        </div>
+
+        <p>{useCase.solution}</p>
+      </section>
+
+      <section class="case-benefit">
+        <div class="case-heading">
+          <div class="case-icon">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m3 17 6-6 4 4 8-9" />
+              <path d="M15 6h6v6" />
+            </svg>
+          </div>
+
+          <h3>Beneficio esperado</h3>
+        </div>
+
+        <p>{useCase.benefit}</p>
+      </section>
+
+    </div>
+
+    <!-- Pie del modal -->
+    <footer class="modal-footer">
+      <p>
+        Cada solución puede adaptarse a las
+        necesidades de tu organización.
+      </p>
+
+      <button
+        type="button"
+        class="modal-action"
+        data-close-use-case
+      >
+        Volver a los servicios
+      </button>
+    </footer>
+
+  </div>
+</dialog>
+
+<script>
+  const dialogs =
+    document.querySelectorAll<HTMLDialogElement>(
+      "[data-use-case-dialog]"
+    );
+
+  dialogs.forEach((dialog) => {
+    const trigger =
+      document.querySelector<HTMLElement>(
+        `[data-open-use-case="${dialog.id}"]`
+      );
+
+    let previousOverflow = "";
+    let previousFocus: HTMLElement | null = null;
+
+    trigger?.addEventListener("click", (event) => {
+      if (dialog.open) return;
+
+      if (typeof dialog.showModal !== "function") {
+        return;
+      }
+
+      previousFocus = trigger;
+      previousOverflow =
+        document.documentElement.style.overflow;
+
+      dialog.showModal();
+      event.preventDefault();
+
+      document.documentElement.style.overflow = "hidden";
+
+      const modalBody =
+        dialog.querySelector<HTMLElement>(".modal-body");
+
+      if (modalBody) {
+        modalBody.scrollTop = 0;
+      }
+    });
+
+    dialog
+      .querySelectorAll<HTMLButtonElement>(
+        "[data-close-use-case]"
+      )
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          dialog.close();
+        });
+      });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener("close", () => {
+      document.documentElement.style.overflow =
+        previousOverflow;
+
+      previousFocus?.focus({
+        preventScroll: true,
+      });
+
+      previousFocus = null;
+    });
+  });
+</script>
+
+<style>
+  /* Contenedor principal */
+
+  .use-case-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(720px, calc(100% - 2rem));
+    max-width: 720px;
+    max-height: 88dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-white);
+    color: var(--color-text);
+    box-shadow: 0 24px 80px rgba(16, 42, 67, 0.25);
+    overflow: hidden;
+  }
+
+  .use-case-dialog:not([open]) {
+    display: none;
+  }
+
+  .use-case-dialog::backdrop {
+    background: rgba(10, 25, 41, 0.75);
+  }
+
+  .modal-layout {
+    display: flex;
+    flex-direction: column;
+    max-height: 88dvh;
+    min-height: 0;
+  }
+
+  /* Encabezado */
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.75rem 2rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-white);
+  }
+
+  .modal-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-secondary);
+  }
+
+  .modal-eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--color-secondary);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .modal-header h2 {
+    margin: 0 0 0.5rem;
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    line-height: 1.3;
+  }
+
+  .modal-description {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-background);
+    color: var(--color-primary);
+    font-size: 1.6rem;
+    cursor: pointer;
+  }
+
+  .modal-close:hover {
+    background: #e4edf2;
+  }
+
+  /* Contenido desplazable */
+
+  .modal-body {
+    display: grid;
+    gap: 1.5rem;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.75rem 2rem;
+  }
+
+  .case-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .case-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-secondary);
+  }
+
+  .case-heading h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .case-block p,
+  .case-benefit p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.75;
+  }
+
+  .case-benefit {
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-secondary);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+  }
+
+  /* Pie del modal */
+
+  .modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 2rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-white);
+  }
+
+  .modal-footer p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .modal-action {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0.75rem 1.25rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--color-secondary);
+    color: var(--color-white);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-action:hover {
+    background: var(--color-primary);
+  }
+
+  /* Accesibilidad */
+
+  .use-case-dialog button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Dispositivos móviles */
+
+  @media (max-width: 640px) {
+    .use-case-dialog {
+      width: calc(100% - 1rem);
+      max-height: 92dvh;
+      border-radius: 12px;
+    }
+
+    .modal-layout {
+      max-height: 92dvh;
+    }
+
+    .modal-header {
+      padding: 1rem;
+      gap: 0.75rem;
+    }
+
+    .modal-heading {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .modal-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    .modal-body {
+      padding: 1rem;
+      gap: 1.25rem;
+    }
+
+    .modal-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+      padding: 1rem;
+    }
+
+    .modal-action {
+      width: 100%;
+    }
+  }
+</style>

@@ -2,6 +2,7 @@
 import { services } from "../../data/services";
 import { useCases } from "../../data/useCases";
 import ServiceIcon from "../ui/ServiceIcon.astro";
+import UseCaseModal from "../ui/UseCaseModal.astro";
 
 const primaryUseCaseByService: Record<string, string> = {
   S01: "CU04",
@@ -21,6 +22,15 @@ const getRelatedCase = (serviceId: string) => {
     (useCase) => useCase.id === caseId
   );
 };
+
+const pilotService = services.find(
+  (service) => service.id === "S01"
+);
+
+const pilotUseCase = useCases.find(
+  (useCase) => useCase.id === "CU04"
+);
+
 ---
 
 <section id="servicios" class="services-section">
@@ -71,6 +81,22 @@ const getRelatedCase = (serviceId: string) => {
                 href={`#caso-${relatedCase.id.toLowerCase()}`}
                 class="service-link"
                 aria-label={`Ver caso de uso relacionado con ${service.title}`}
+
+                data-open-use-case={
+                    service.id === "S01" && pilotService && pilotUseCase
+                      ? "use-case-dialog-s01"
+                      : undefined
+                  }
+                  aria-haspopup={
+                    service.id === "S01" && pilotService && pilotUseCase
+                      ? "dialog"
+                      : undefined
+                  }
+                  aria-controls={
+                    service.id === "S01" && pilotService && pilotUseCase
+                      ? "use-case-dialog-s01"
+                      : undefined
+                  }
               >
                 Ver caso de uso
                 <span aria-hidden="true">→</span>
@@ -84,7 +110,14 @@ const getRelatedCase = (serviceId: string) => {
 
   </div>
 </section>
-
+{
+  pilotService && pilotUseCase && (
+    <UseCaseModal
+      service={pilotService}
+      useCase={pilotUseCase}
+    />
+  )
+}
 <style>
   .services-section {
     padding-block: 6rem;
