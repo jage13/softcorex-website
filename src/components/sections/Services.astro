@@ -1,6 +1,7 @@
 ---
 import { services } from "../../data/services";
 import { useCases } from "../../data/useCases";
+import ServiceIcon from "../ui/ServiceIcon.astro";
 
 const primaryUseCaseByService: Record<string, string> = {
   S01: "CU04",
@@ -50,7 +51,7 @@ const getRelatedCase = (serviceId: string) => {
           <article class="service-card">
 
             <div class="service-number">
-              {service.id}
+               <ServiceIcon name={service.icon} size={28} />
             </div>
 
             <h3>{service.title}</h3>
@@ -147,15 +148,16 @@ const getRelatedCase = (serviceId: string) => {
     box-shadow: 0 14px 35px rgba(16, 42, 67, 0.08);
   }
 
-  .service-number {
-    width: fit-content;
-    padding: 0.5rem 0.8rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-background);
-    color: var(--color-secondary);
-    font-weight: 800;
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
+  .service-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-secondary);
   }
 
   h3 {
