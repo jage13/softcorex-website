@@ -5,11 +5,13 @@ import type { UseCase } from "../../data/useCases";
 
 interface Props {
   service: Service;
-  useCase: UseCase;
+  useCases: UseCase[];
 }
 
-const { service, useCase } = Astro.props;
-const modalId = `use-case-dialog-${service.id.toLowerCase()}`;
+const { service, useCases } = Astro.props;
+const hasMultipleCases = useCases.length > 1;
+const modalId =
+  `use-case-dialog-${service.id.toLowerCase()}`;
 ---
 
 <dialog
@@ -21,29 +23,37 @@ const modalId = `use-case-dialog-${service.id.toLowerCase()}`;
 >
   <div class="modal-layout">
 
-    <!-- Encabezado -->
+    <!-- Encabezado del modal -->
     <header class="modal-header">
       <div class="modal-heading">
+
         <div class="modal-icon">
           <ServiceIcon name={service.icon} size={28} />
         </div>
 
         <div>
           <p class="modal-eyebrow">
-            CASO DE USO ILUSTRATIVO
+            {hasMultipleCases
+              ? "CASOS DE USO ILUSTRATIVOS"
+              : "CASO DE USO ILUSTRATIVO"}
           </p>
 
           <h2 id={`${modalId}-title`}>
-            {useCase.title}
+            {hasMultipleCases
+              ? service.title
+              : useCases[0]?.title}
           </h2>
 
           <p
             id={`${modalId}-description`}
             class="modal-description"
           >
-            {service.title}
+            {hasMultipleCases
+              ? "Explora las posibles aplicaciones de este servicio."
+              : service.title}
           </p>
         </div>
+
       </div>
 
       <button
@@ -57,71 +67,135 @@ const modalId = `use-case-dialog-${service.id.toLowerCase()}`;
       </button>
     </header>
 
-    <!-- Contenido -->
+    <!-- Contenido del modal -->
     <div class="modal-body">
 
-      <section class="case-block">
-        <div class="case-heading">
-          <div class="case-icon">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <circle cx="12" cy="12" r="5" />
-              <circle cx="12" cy="12" r="1" />
-            </svg>
+      <!-- Selector de casos de uso -->
+      {hasMultipleCases && (
+        <div class="case-selector">
+
+          <p class="case-selector-label">
+            Selecciona un caso de uso
+          </p>
+
+          <div
+            class="case-options"
+            role="group"
+            aria-label="Casos de uso disponibles"
+          >
+            {useCases.map((useCase, index) => (
+              <button
+                type="button"
+                class="case-option"
+                data-select-case={useCase.id}
+                aria-pressed={index === 0 ? "true" : "false"}
+                aria-controls={`${modalId}-${useCase.id}`}
+              >
+                <span
+                  class="case-option-indicator"
+                  aria-hidden="true"
+                ></span>
+
+                <span>{useCase.title}</span>
+              </button>
+            ))}
           </div>
 
-          <h3>El desafío</h3>
         </div>
+      )}
 
-        <p>{useCase.problem}</p>
-      </section>
+      <!-- Paneles de casos de uso -->
+      {useCases.map((useCase, index) => (
+        <div
+          id={`${modalId}-${useCase.id}`}
+          class="case-panel"
+          data-case-panel={useCase.id}
+          hidden={index !== 0}
+        >
 
-      <section class="case-block">
-        <div class="case-heading">
-          <div class="case-icon">
-            <ServiceIcon name="consulting" size={22} />
-          </div>
+          {hasMultipleCases && (
+            <h3 class="case-panel-title">
+              {useCase.title}
+            </h3>
+          )}
 
-          <h3>Nuestra propuesta</h3>
+          <!-- El desafío -->
+          <section class="case-block">
+            <div class="case-heading">
+
+              <div class="case-icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="5" />
+                  <circle cx="12" cy="12" r="1" />
+                </svg>
+              </div>
+
+              <h3>El desafío</h3>
+
+            </div>
+
+            <p>{useCase.problem}</p>
+          </section>
+
+          <!-- Nuestra propuesta -->
+          <section class="case-block">
+            <div class="case-heading">
+
+              <div class="case-icon">
+                <ServiceIcon
+                  name="consulting"
+                  size={22}
+                />
+              </div>
+
+              <h3>Nuestra propuesta</h3>
+
+            </div>
+
+            <p>{useCase.solution}</p>
+          </section>
+
+          <!-- Beneficio esperado -->
+          <section class="case-benefit">
+            <div class="case-heading">
+
+              <div class="case-icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 17 6-6 4 4 8-9" />
+                  <path d="M15 6h6v6" />
+                </svg>
+              </div>
+
+              <h3>Beneficio esperado</h3>
+
+            </div>
+
+            <p>{useCase.benefit}</p>
+          </section>
+
         </div>
-
-        <p>{useCase.solution}</p>
-      </section>
-
-      <section class="case-benefit">
-        <div class="case-heading">
-          <div class="case-icon">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m3 17 6-6 4 4 8-9" />
-              <path d="M15 6h6v6" />
-            </svg>
-          </div>
-
-          <h3>Beneficio esperado</h3>
-        </div>
-
-        <p>{useCase.benefit}</p>
-      </section>
+      ))}
 
     </div>
 
@@ -156,10 +230,66 @@ const modalId = `use-case-dialog-${service.id.toLowerCase()}`;
         `[data-open-use-case="${dialog.id}"]`
       );
 
+    const caseButtons =
+      dialog.querySelectorAll<HTMLButtonElement>(
+        "[data-select-case]"
+      );
+
+    const casePanels =
+      dialog.querySelectorAll<HTMLElement>(
+        "[data-case-panel]"
+      );
+
+    const modalBody =
+      dialog.querySelector<HTMLElement>(".modal-body");
+
     let previousOverflow = "";
     let previousFocus: HTMLElement | null = null;
 
+    const selectCase = (caseId: string) => {
+      caseButtons.forEach((button) => {
+        const isSelected =
+          button.dataset.selectCase === caseId;
+
+        button.setAttribute(
+          "aria-pressed",
+          String(isSelected)
+        );
+      });
+
+      casePanels.forEach((panel) => {
+        panel.hidden =
+          panel.dataset.casePanel !== caseId;
+      });
+
+      if (modalBody) {
+        modalBody.scrollTop = 0;
+      }
+    };
+
+    caseButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const caseId = button.dataset.selectCase;
+
+        if (caseId) {
+          selectCase(caseId);
+        }
+      });
+    });
+
     trigger?.addEventListener("click", (event) => {
+      if (
+        event instanceof MouseEvent &&
+        (
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+      ) {
+        return;
+      }
+
       if (dialog.open) return;
 
       if (typeof dialog.showModal !== "function") {
@@ -167,16 +297,22 @@ const modalId = `use-case-dialog-${service.id.toLowerCase()}`;
       }
 
       previousFocus = trigger;
+
       previousOverflow =
         document.documentElement.style.overflow;
+
+      const firstCase =
+        casePanels[0]?.dataset.casePanel;
+
+      if (firstCase) {
+        selectCase(firstCase);
+      }
 
       dialog.showModal();
       event.preventDefault();
 
-      document.documentElement.style.overflow = "hidden";
-
-      const modalBody =
-        dialog.querySelector<HTMLElement>(".modal-body");
+      document.documentElement.style.overflow =
+        "hidden";
 
       if (modalBody) {
         modalBody.scrollTop = 0;
@@ -461,4 +597,107 @@ const modalId = `use-case-dialog-${service.id.toLowerCase()}`;
       width: 100%;
     }
   }
+
+/* Selector de casos de uso */
+
+.case-selector {
+  display: grid;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.case-selector-label {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.case-options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.case-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.case-option:hover {
+  border-color: var(--color-secondary);
+}
+
+.case-option[aria-pressed="true"] {
+  border-color: var(--color-secondary);
+  background: var(--color-background);
+  font-weight: 700;
+}
+
+.case-option-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--color-secondary);
+  border-radius: 50%;
+}
+
+.case-option[aria-pressed="true"]
+.case-option-indicator::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+}
+
+/* Contenido del caso seleccionado */
+
+.case-panel {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.case-panel[hidden] {
+  display: none;
+}
+
+.case-panel-title {
+  margin: 0;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.case-panel {
+  gap: 1.25rem;
+}
+
+.case-panel-title {
+  font-size: 1.1rem;
+}
+
+.case-option {
+  padding: 0.75rem;
+  font-size: 0.85rem;
+}
+
 </style>

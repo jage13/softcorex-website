@@ -14,23 +14,18 @@ const primaryUseCaseByService: Record<string, string> = {
   S07: "CU05",
 };
 
-// Relaciona cada servicio con su primer caso de uso disponible.
-const getRelatedCase = (serviceId: string) => {
-  const caseId = primaryUseCaseByService[serviceId];
+const getRelatedCases = (serviceId: string) => {
+  const primaryId = primaryUseCaseByService[serviceId];
 
-  return useCases.find(
-    (useCase) => useCase.id === caseId
-  );
+  return useCases
+    .filter((useCase) =>
+      useCase.serviceIds.includes(serviceId)
+    )
+    .sort((a, b) =>
+      Number(b.id === primaryId) -
+      Number(a.id === primaryId)
+    );
 };
-
-const pilotService = services.find(
-  (service) => service.id === "S01"
-);
-
-const pilotUseCase = useCases.find(
-  (useCase) => useCase.id === "CU04"
-);
-
 ---
 
 <section id="servicios" class="services-section">
@@ -55,7 +50,9 @@ const pilotUseCase = useCases.find(
     <!-- Catálogo de servicios -->
     <div class="services-grid">
       {services.map((service) => {
-        const relatedCase = getRelatedCase(service.id);
+      const relatedCases = getRelatedCases(service.id);
+      const modalId =
+      `use-case-dialog-${service.id.toLowerCase()}`;
 
         return (
           <article class="service-card">
@@ -76,33 +73,21 @@ const pilotUseCase = useCases.find(
               ))}
             </ul>
 
-            {relatedCase && (
-              <a
-                href={`#caso-${relatedCase.id.toLowerCase()}`}
-                class="service-link"
-                aria-label={`Ver caso de uso relacionado con ${service.title}`}
-
-                data-open-use-case={
-                    service.id === "S01" && pilotService && pilotUseCase
-                      ? "use-case-dialog-s01"
-                      : undefined
-                  }
-                  aria-haspopup={
-                    service.id === "S01" && pilotService && pilotUseCase
-                      ? "dialog"
-                      : undefined
-                  }
-                  aria-controls={
-                    service.id === "S01" && pilotService && pilotUseCase
-                      ? "use-case-dialog-s01"
-                      : undefined
-                  }
-              >
-                Ver caso de uso
-                <span aria-hidden="true">→</span>
-              </a>
-            )}
-
+            {relatedCases.length > 0 && (
+            <a
+              href={`#caso-${relatedCases[0].id.toLowerCase()}`}
+              class="service-link"
+              data-open-use-case={modalId}
+              aria-haspopup="dialog"
+              aria-controls={modalId}
+              aria-label={`Ver casos de uso relacionados con ${service.title}`}
+            >
+              {relatedCases.length === 1
+                ? "Ver caso de uso"
+                : "Ver casos de uso"}
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
           </article>
         );
       })}
@@ -111,12 +96,16 @@ const pilotUseCase = useCases.find(
   </div>
 </section>
 {
-  pilotService && pilotUseCase && (
-    <UseCaseModal
-      service={pilotService}
-      useCase={pilotUseCase}
-    />
-  )
+  services.map((service) => {
+    const relatedCases = getRelatedCases(service.id);
+
+    return relatedCases.length > 0 && (
+      <UseCaseModal
+        service={service}
+        useCases={relatedCases}
+      />
+    );
+  })
 }
 <style>
   .services-section {
