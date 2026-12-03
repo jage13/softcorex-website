@@ -201,18 +201,39 @@ const modalId =
 
     <!-- Pie del modal -->
     <footer class="modal-footer">
-      <p>
-        Cada solución puede adaptarse a las
-        necesidades de tu organización.
-      </p>
 
-      <button
-        type="button"
-        class="modal-action"
-        data-close-use-case
-      >
-        Volver a los servicios
-      </button>
+      <div class="modal-footer-content">
+        <h3>
+          ¿Tu organización tiene una necesidad similar?
+        </h3>
+
+        <p>
+          Conversemos sobre una solución adaptada
+          a tus operaciones.
+        </p>
+      </div>
+
+      <div class="modal-footer-actions">
+
+        <button
+          type="button"
+          class="modal-action-secondary"
+          data-close-use-case
+        >
+          Volver a los servicios
+        </button>
+
+        <button
+          type="button"
+          class="modal-action"
+          data-contact-service={service.id}
+        >
+          Solicitar información
+          <span aria-hidden="true">→</span>
+        </button>
+
+      </div>
+
     </footer>
 
   </div>
@@ -225,6 +246,7 @@ const modalId =
     );
 
   dialogs.forEach((dialog) => {
+
     const trigger =
       document.querySelector<HTMLElement>(
         `[data-open-use-case="${dialog.id}"]`
@@ -241,12 +263,23 @@ const modalId =
       );
 
     const modalBody =
-      dialog.querySelector<HTMLElement>(".modal-body");
+      dialog.querySelector<HTMLElement>(
+        ".modal-body"
+      );
+
+    const contactButton =
+      dialog.querySelector<HTMLButtonElement>(
+        "[data-contact-service]"
+      );
 
     let previousOverflow = "";
     let previousFocus: HTMLElement | null = null;
+    let pendingContactService: string | null = null;
+
+    // Seleccionar caso de uso
 
     const selectCase = (caseId: string) => {
+
       caseButtons.forEach((button) => {
         const isSelected =
           button.dataset.selectCase === caseId;
@@ -267,17 +300,24 @@ const modalId =
       }
     };
 
+    // Navegación entre casos
+
     caseButtons.forEach((button) => {
       button.addEventListener("click", () => {
+
         const caseId = button.dataset.selectCase;
 
         if (caseId) {
           selectCase(caseId);
         }
+
       });
     });
 
+    // Apertura del modal
+
     trigger?.addEventListener("click", (event) => {
+
       if (
         event instanceof MouseEvent &&
         (
@@ -296,6 +336,7 @@ const modalId =
         return;
       }
 
+      pendingContactService = null;
       previousFocus = trigger;
 
       previousOverflow =
@@ -317,40 +358,137 @@ const modalId =
       if (modalBody) {
         modalBody.scrollTop = 0;
       }
+
     });
+
+    // Cierre mediante controles
 
     dialog
       .querySelectorAll<HTMLButtonElement>(
         "[data-close-use-case]"
       )
       .forEach((button) => {
+
         button.addEventListener("click", () => {
           dialog.close();
         });
+
       });
 
+    // Cierre mediante clic fuera del modal
+
     dialog.addEventListener("click", (event) => {
+
       if (event.target === dialog) {
         dialog.close();
       }
+
     });
 
+    // Solicitud de información comercial
+
+    contactButton?.addEventListener("click", () => {
+
+      const serviceId =
+        contactButton.dataset.contactService;
+
+      if (!serviceId) return;
+
+      pendingContactService = serviceId;
+
+      dialog.close();
+
+    });
+
+    // Restauración y navegación después del cierre
+
     dialog.addEventListener("close", () => {
+
       document.documentElement.style.overflow =
         previousOverflow;
+
+      const requestedService =
+        pendingContactService;
+
+      pendingContactService = null;
+
+      if (requestedService) {
+
+        const serviceSelect =
+          document.querySelector<HTMLSelectElement>(
+            "#contact-service"
+          );
+
+        const contactName =
+          document.querySelector<HTMLInputElement>(
+            "#contact-name"
+          );
+
+        const contactSection =
+          document.getElementById("contacto");
+
+        if (serviceSelect) {
+
+          const validService = Array.from(
+            serviceSelect.options
+          ).some(
+            (option) =>
+              option.value === requestedService
+          );
+
+          if (validService) {
+
+            serviceSelect.value = requestedService;
+
+            serviceSelect.dispatchEvent(
+              new Event("change", {
+                bubbles: true,
+              })
+            );
+
+          }
+
+        }
+
+        const reduceMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        if (contactSection) {
+
+          contactName?.focus({
+            preventScroll: true,
+          });
+
+          contactSection.scrollIntoView({
+            behavior: reduceMotion
+              ? "instant"
+              : "smooth",
+            block: "start",
+          });
+
+          previousFocus = null;
+          return;
+
+        }
+
+      }
 
       previousFocus?.focus({
         preventScroll: true,
       });
 
       previousFocus = null;
+
     });
+
   });
 </script>
 
 <style>
-  /* Contenedor principal */
-
+  /* ==================================================
+     1. CONTENEDOR PRINCIPAL DEL MODAL
+     ================================================== */
   .use-case-dialog {
     position: fixed;
     inset: 0;
@@ -382,12 +520,15 @@ const modalId =
     min-height: 0;
   }
 
-  /* Encabezado */
+  /* ==================================================
+     2. ENCABEZADO DEL MODAL
+     ================================================== */
 
   .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    flex-shrink: 0;
     gap: 1rem;
     padding: 1.75rem 2rem;
     border-bottom: 1px solid var(--color-border);
@@ -455,10 +596,13 @@ const modalId =
     background: #e4edf2;
   }
 
-  /* Contenido desplazable */
+  /* ==================================================
+     3. CONTENIDO DESPLAZABLE
+     ================================================== */
 
   .modal-body {
     display: grid;
+    align-content: start;
     gap: 1.5rem;
     flex: 1 1 auto;
     min-height: 0;
@@ -466,6 +610,103 @@ const modalId =
     overscroll-behavior: contain;
     padding: 1.75rem 2rem;
   }
+
+  /* ==================================================
+     4. SELECTOR DE CASOS DE USO — UX-003
+     ================================================== */
+
+  .case-selector {
+    display: grid;
+    gap: 0.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .case-selector-label {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .case-options {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .case-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-white);
+    color: var(--color-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .case-option:hover {
+    border-color: var(--color-secondary);
+  }
+
+  .case-option[aria-pressed="true"] {
+    border-color: var(--color-secondary);
+    background: var(--color-background);
+    font-weight: 700;
+  }
+
+  .case-option-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--color-secondary);
+    border-radius: 50%;
+  }
+
+  .case-option[aria-pressed="true"]
+  .case-option-indicator::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-secondary);
+  }
+
+  /* ==================================================
+     5. PANEL DEL CASO SELECCIONADO — UX-003
+     ================================================== */
+
+  .case-panel {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .case-panel[hidden] {
+    display: none;
+  }
+
+  .case-panel-title {
+    margin: 0;
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    line-height: 1.4;
+  }
+
+  /* ==================================================
+     6. DESAFÍO, PROPUESTA Y BENEFICIO
+     ================================================== */
 
   .case-heading {
     display: flex;
@@ -509,30 +750,62 @@ const modalId =
     background: var(--color-background);
   }
 
-  /* Pie del modal */
+  /* ==================================================
+     7. PIE COMERCIAL DEL MODAL — UX-004
+     ================================================== */
 
   .modal-footer {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
     gap: 1rem;
     padding: 1.25rem 2rem;
     border-top: 1px solid var(--color-border);
     background: var(--color-white);
   }
 
-  .modal-footer p {
+  .modal-footer-content {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .modal-footer-content h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .modal-footer-content p {
     margin: 0;
     color: var(--color-text-muted);
     font-size: 0.85rem;
     line-height: 1.6;
   }
 
+  .modal-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* ==================================================
+     8. ACCIÓN COMERCIAL PRINCIPAL
+     ================================================== */
+
   .modal-action {
-    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
     min-height: 44px;
     padding: 0.75rem 1.25rem;
-    border: none;
+    border: 1px solid var(--color-secondary);
     border-radius: var(--radius-sm);
     background: var(--color-secondary);
     color: var(--color-white);
@@ -544,18 +817,50 @@ const modalId =
 
   .modal-action:hover {
     background: var(--color-primary);
+    border-color: var(--color-primary);
   }
 
-  /* Accesibilidad */
+  /* ==================================================
+     9. ACCIÓN SECUNDARIA
+     ================================================== */
+
+  .modal-action-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-secondary);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-action-secondary:hover {
+    background: var(--color-background);
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  /* ==================================================
+     10. ACCESIBILIDAD
+     ================================================== */
 
   .use-case-dialog button:focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 3px;
   }
 
-  /* Dispositivos móviles */
+  /* ==================================================
+     11. DISEÑO RESPONSIVE
+     ================================================== */
 
   @media (max-width: 640px) {
+
     .use-case-dialog {
       width: calc(100% - 1rem);
       max-height: 92dvh;
@@ -565,6 +870,8 @@ const modalId =
     .modal-layout {
       max-height: 92dvh;
     }
+
+    /* Encabezado */
 
     .modal-header {
       padding: 1rem;
@@ -581,123 +888,88 @@ const modalId =
       height: 44px;
     }
 
+    /* Contenido */
+
     .modal-body {
       padding: 1rem;
       gap: 1.25rem;
     }
 
+    /* Selector de casos */
+
+    .case-selector {
+      padding-bottom: 1rem;
+    }
+
+    .case-option {
+      padding: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .case-panel {
+      gap: 1.25rem;
+    }
+
+    .case-panel-title {
+      font-size: 1.1rem;
+    }
+
+    /* Beneficio esperado */
+
+    .case-benefit {
+      padding: 1rem;
+    }
+
+    /* Pie comercial */
+
     .modal-footer {
-      flex-direction: column;
-      align-items: stretch;
       gap: 0.75rem;
       padding: 1rem;
     }
 
-    .modal-action {
-      width: 100%;
+    .modal-footer-content h3 {
+      font-size: 0.95rem;
     }
+
+    .modal-footer-content p {
+      font-size: 0.8rem;
+    }
+
+    .modal-footer-actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.6rem;
+    }
+
+    .modal-action,
+    .modal-action-secondary {
+      width: 100%;
+      text-align: center;
+    }
+
   }
 
-/* Selector de casos de uso */
+  /* ==================================================
+     12. PANTALLAS CON ALTURA REDUCIDA
+     ================================================== */
 
-.case-selector {
-  display: grid;
-  gap: 0.75rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--color-border);
-}
+  @media (max-height: 600px) {
 
-.case-selector-label {
-  margin: 0;
-  color: var(--color-primary);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
+    .modal-layout {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
 
-.case-options {
-  display: grid;
-  gap: 0.6rem;
-}
+    .modal-body {
+      flex: 0 0 auto;
+      overflow-y: visible;
+    }
 
-.case-option {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 44px;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-white);
-  color: var(--color-primary);
-  font: inherit;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  text-align: left;
-  cursor: pointer;
-}
+    .modal-header,
+    .modal-footer {
+      padding: 0.75rem 1rem;
+    }
 
-.case-option:hover {
-  border-color: var(--color-secondary);
-}
-
-.case-option[aria-pressed="true"] {
-  border-color: var(--color-secondary);
-  background: var(--color-background);
-  font-weight: 700;
-}
-
-.case-option-indicator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  border: 1.5px solid var(--color-secondary);
-  border-radius: 50%;
-}
-
-.case-option[aria-pressed="true"]
-.case-option-indicator::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-secondary);
-}
-
-/* Contenido del caso seleccionado */
-
-.case-panel {
-  display: grid;
-  gap: 1.5rem;
-  min-width: 0;
-}
-
-.case-panel[hidden] {
-  display: none;
-}
-
-.case-panel-title {
-  margin: 0;
-  color: var(--color-primary);
-  font-family: var(--font-heading);
-  font-size: 1.2rem;
-  line-height: 1.4;
-}
-
-.case-panel {
-  gap: 1.25rem;
-}
-
-.case-panel-title {
-  font-size: 1.1rem;
-}
-
-.case-option {
-  padding: 0.75rem;
-  font-size: 0.85rem;
-}
-
+  }
 </style>
+
