@@ -74,20 +74,21 @@ const getRelatedCases = (serviceId: string) => {
             </ul>
 
             {relatedCases.length > 0 && (
-            <a
-              href={`#caso-${relatedCases[0].id.toLowerCase()}`}
-              class="service-link"
-              data-open-use-case={modalId}
-              aria-haspopup="dialog"
-              aria-controls={modalId}
-              aria-label={`Ver casos de uso relacionados con ${service.title}`}
-            >
-              {relatedCases.length === 1
-                ? "Ver caso de uso"
-                : "Ver casos de uso"}
-              <span aria-hidden="true">→</span>
-            </a>
-          )}
+              <button
+                type="button"
+                class="service-link"
+                data-open-use-case={modalId}
+                aria-haspopup="dialog"
+                aria-controls={modalId}
+                aria-label={`Ver casos de uso relacionados con ${service.title}`}
+              >
+                {relatedCases.length === 1
+                  ? "Ver caso de uso"
+                  : "Ver casos de uso"}
+
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
           </article>
         );
       })}
@@ -232,6 +233,22 @@ const getRelatedCases = (serviceId: string) => {
   .service-link:hover span {
     transform: translateX(4px);
   }
+
+  button.service-link {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.service-link:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
 
   /* Tablet */
   @media (max-width: 1000px) {
