@@ -1,5 +1,6 @@
 ---
 import { processSteps } from "../../data/processSteps";
+import ProcessIcon from "../ui/ProcessIcon.astro";
 ---
 
 <section
@@ -23,14 +24,20 @@ import { processSteps } from "../../data/processSteps";
       </p>
     </div>
 
-    <ol class="process-grid">
-      {processSteps.map((step) => (
+    <ol class="process-grid" role="list">
+      {processSteps.map((step, index) => (
         <li class="process-step">
-          <div class="step-number" aria-hidden="true">
-            {step.number}
+
+          <div class="step-icon" aria-hidden="true">
+            <ProcessIcon id={step.id} />
           </div>
 
           <div class="step-content">
+
+            <span class="step-label">
+              Etapa {index + 1}
+            </span>
+
             <h3>{step.title}</h3>
 
             <p class="step-description">
@@ -42,7 +49,9 @@ import { processSteps } from "../../data/processSteps";
                 <li>{activity}</li>
               ))}
             </ul>
+
           </div>
+
         </li>
       ))}
     </ol>
@@ -165,23 +174,48 @@ import { processSteps } from "../../data/processSteps";
   min-width: 0;
 }
 
-/* Numeración centrada */
-.step-number {
+
+/* Iconografía de las etapas */
+
+.step-icon {
   position: relative;
   z-index: 1;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   width: 64px;
   height: 64px;
   flex-shrink: 0;
+
   margin: 0 auto 1.5rem;
+
   border: 2px solid var(--color-secondary);
-  border-radius: 50%;
-  background: var(--color-white);
+  border-radius: var(--radius-md);
+
+  background: var(--color-background);
   color: var(--color-secondary);
-  font-size: 1.2rem;
-  font-weight: 800;
+}
+
+.step-icon :global(svg) {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Identificación secuencial de la etapa */
+
+.step-label {
+  display: block;
+  margin-bottom: 0.65rem;
+
+  color: var(--color-secondary);
+
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* Línea de conexión para escritorio */
@@ -271,11 +305,16 @@ import { processSteps } from "../../data/processSteps";
     width: 100%;
   }
 
-  .step-number {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 1rem;
-  }
+.step-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+}
+
+.step-icon :global(svg) {
+  width: 26px;
+  height: 26px;
+}
 
   .step-content {
     padding: 1.5rem;
