@@ -328,6 +328,30 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
     'button[type="submit"]'
   );
 
+  const consentInput = form?.querySelector<HTMLInputElement>(
+    "#contact-consent"
+  );
+
+  // Personalización de la validación del consentimiento
+
+  consentInput?.addEventListener("invalid", () => {
+    consentInput.setCustomValidity(
+      consentInput.checked
+        ? ""
+        : "Marca esta casilla para autorizar el tratamiento de tus datos personales y continuar."
+    );
+  });
+
+  consentInput?.addEventListener("change", () => {
+    consentInput.setCustomValidity("");
+  });
+
+  form?.addEventListener("reset", () => {
+    consentInput?.setCustomValidity("");
+  });
+
+  // Procesamiento del formulario
+
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -355,6 +379,7 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
       submitButton.textContent = "Enviando consulta...";
     }
 
+    status.classList.remove("is-success", "is-error");
     status.textContent = "Procesando tu consulta...";
 
     try {
@@ -364,7 +389,7 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
       );
 
       status.textContent = result.message;
-      
+
       status.classList.toggle(
         "is-success",
         result.success
@@ -378,7 +403,7 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
       if (result.success) {
         form.reset();
       }
-  
+
     } finally {
       if (submitButton) {
         submitButton.disabled = false;
