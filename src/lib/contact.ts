@@ -1,5 +1,5 @@
 import { services } from "../data/services";
-
+const REQUEST_TIMEOUT_MS = 15_000;
 export interface ContactFormData {
   name: string;
   company: string;
@@ -132,6 +132,12 @@ export async function submitContactForm(
 
   // Envío de la consulta
 
+  const controller = new AbortController();
+
+  const timeoutId = setTimeout(() => {
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
+
   try {
     const response = await fetch(endpoint, {
       method: "POST",
@@ -148,6 +154,7 @@ export async function submitContactForm(
         consent: data.consent,
         _subject: "Nueva consulta - SoftCorex Solutions",
       }),
+      signal: controller.signal,
     });
 
     if (!response.ok) {
@@ -163,12 +170,21 @@ export async function submitContactForm(
       message:
         "Tu consulta fue enviada correctamente. Gracias por contactarnos.",
     };
-
   } catch {
+    if (controller.signal.aborted) {
+      return {
+        success: false,
+        message:
+          "Se agotó el tiempo de espera. No pudimos confirmar el envío de tu consulta.",
+      };
+    }
+
     return {
       success: false,
       message:
         "No fue posible establecer conexión. Revisa tu conexión e intenta nuevamente.",
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

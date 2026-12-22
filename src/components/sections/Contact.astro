@@ -144,7 +144,7 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
           tu consulta.
         </p>
 
-        <form id="contact-form">
+        <form id="contact-form" method="post">
           <div class="form-row">
             <div class="field">
               <label for="contact-name">
@@ -282,44 +282,42 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
               <span class="required-mark" aria-hidden="true"> *</span>
             </div>
           </div>
-
           <button
-            type="submit"
+            type="submit" disabled
             class="submit-button"
           >
             Enviar consulta
             <span aria-hidden="true">→</span>
           </button>
-
           <p
             id="contact-status"
             class="form-status"
             role="status"
             aria-live="polite"
           ></p>
-
           <p class="form-disclaimer">
             Los campos marcados con * son obligatorios.
             Utilizaremos la información proporcionada
             para atender tu consulta.
           </p>
         </form>
+        <noscript>
+          <p class="contact-noscript">
+            Para enviar una consulta mediante este formulario,
+            es necesario habilitar JavaScript en tu navegador.
+          </p>
+        </noscript>
       </div>
     </div>
   </div>
 </section>
 <PrivacyModal />
-
-
 <script>
   import { submitContactForm } from "../../lib/contact";
-
   const FORM_ENDPOINT = "https://formspree.io/f/xqppdykd";
-
   const form = document.querySelector<HTMLFormElement>(
     "#contact-form"
   );
-
   const status = document.querySelector<HTMLElement>(
     "#contact-status"
   );
@@ -331,9 +329,8 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
   const consentInput = form?.querySelector<HTMLInputElement>(
     "#contact-consent"
   );
-
+  let isSubmitting = false;
   // Personalización de la validación del consentimiento
-
   consentInput?.addEventListener("invalid", () => {
     consentInput.setCustomValidity(
       consentInput.checked
@@ -351,29 +348,35 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
   });
 
   // Procesamiento del formulario
+form?.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-  form?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  // Prevent concurrent submissions.
+  if (isSubmitting) {
+    return;
+  }
 
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
 
-    if (!status) return;
+  if (!status) return;
 
-    const formData = new FormData(form);
+  const formData = new FormData(form);
 
-    const data = {
-      name: String(formData.get("name") ?? ""),
-      company: String(formData.get("company") ?? ""),
-      email: String(formData.get("email") ?? ""),
-      service: String(formData.get("service") ?? ""),
-      message: String(formData.get("message") ?? ""),
-      consent: formData.get("consent") === "on",
-      website: String(formData.get("website") ?? ""),
-    };
-
+  const data = {
+    name: String(formData.get("name") ?? ""),
+    company: String(formData.get("company") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    service: String(formData.get("service") ?? ""),
+    message: String(formData.get("message") ?? ""),
+    consent: formData.get("consent") === "on",
+    website: String(formData.get("website") ?? ""),
+  };
+  // Lock the form before starting the request.
+  isSubmitting = true;
+  try {
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.textContent = "Enviando consulta...";
@@ -382,35 +385,48 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
     status.classList.remove("is-success", "is-error");
     status.textContent = "Procesando tu consulta...";
 
-    try {
-      const result = await submitContactForm(
-        FORM_ENDPOINT,
-        data
-      );
+    const result = await submitContactForm(
+      FORM_ENDPOINT,
+      data
+    );
 
-      status.textContent = result.message;
+    status.textContent = result.message;
 
-      status.classList.toggle(
-        "is-success",
-        result.success
-      );
+    status.classList.toggle(
+      "is-success",
+      result.success
+    );
 
-      status.classList.toggle(
-        "is-error",
-        !result.success
-      );
+    status.classList.toggle(
+      "is-error",
+      !result.success
+    );
 
-      if (result.success) {
-        form.reset();
-      }
-
-    } finally {
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = "Enviar consulta →";
-      }
+    if (result.success) {
+      form.reset();
     }
-  });
+  } catch {
+    status.classList.remove("is-success");
+    status.classList.add("is-error");
+
+    status.textContent =
+      "Ocurrió un error inesperado. Intenta nuevamente.";
+  } finally {
+    // Release the lock regardless of the result.
+    isSubmitting = false;
+
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Enviar consulta →";
+    }
+  }
+});
+
+  // Enable submission after initializing form controls.
+  if (form && status && submitButton && consentInput) {
+    submitButton.disabled = false;
+  }
+
 </script>
 
 <style>
@@ -424,7 +440,6 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
     max-width: 800px;
     margin-bottom: 3.5rem;
   }
-
   .eyebrow,
   .info-eyebrow {
     margin: 0;
@@ -777,6 +792,15 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
     opacity: 0.65;
     cursor: not-allowed;
   }
-
+  .contact-noscript {
+    margin-top: 1rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
 
 </style>
