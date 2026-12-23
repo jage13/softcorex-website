@@ -1,0 +1,975 @@
+---
+import ServiceIcon from "./ServiceIcon.astro";
+import type { Service } from "../../data/services";
+import type { UseCase } from "../../data/useCases";
+
+interface Props {
+  service: Service;
+  useCases: UseCase[];
+}
+
+const { service, useCases } = Astro.props;
+const hasMultipleCases = useCases.length > 1;
+const modalId =
+  `use-case-dialog-${service.id.toLowerCase()}`;
+---
+
+<dialog
+  id={modalId}
+  class="use-case-dialog"
+  data-use-case-dialog
+  aria-labelledby={`${modalId}-title`}
+  aria-describedby={`${modalId}-description`}
+>
+  <div class="modal-layout">
+
+    <!-- Encabezado del modal -->
+    <header class="modal-header">
+      <div class="modal-heading">
+
+        <div class="modal-icon">
+          <ServiceIcon name={service.icon} size={28} />
+        </div>
+
+        <div>
+          <p class="modal-eyebrow">
+            {hasMultipleCases
+              ? "CASOS DE USO ILUSTRATIVOS"
+              : "CASO DE USO ILUSTRATIVO"}
+          </p>
+
+          <h2 id={`${modalId}-title`}>
+            {hasMultipleCases
+              ? service.title
+              : useCases[0]?.title}
+          </h2>
+
+          <p
+            id={`${modalId}-description`}
+            class="modal-description"
+          >
+            {hasMultipleCases
+              ? "Explora las posibles aplicaciones de este servicio."
+              : service.title}
+          </p>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        data-close-use-case
+        aria-label="Cerrar caso de uso"
+        autofocus
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+
+    <!-- Contenido del modal -->
+    <div class="modal-body">
+
+      <!-- Selector de casos de uso -->
+      {hasMultipleCases && (
+        <div class="case-selector">
+
+          <p class="case-selector-label">
+            Selecciona un caso de uso
+          </p>
+
+          <div
+            class="case-options"
+            role="group"
+            aria-label="Casos de uso disponibles"
+          >
+            {useCases.map((useCase, index) => (
+              <button
+                type="button"
+                class="case-option"
+                data-select-case={useCase.id}
+                aria-pressed={index === 0 ? "true" : "false"}
+                aria-controls={`${modalId}-${useCase.id}`}
+              >
+                <span
+                  class="case-option-indicator"
+                  aria-hidden="true"
+                ></span>
+
+                <span>{useCase.title}</span>
+              </button>
+            ))}
+          </div>
+
+        </div>
+      )}
+
+      <!-- Paneles de casos de uso -->
+      {useCases.map((useCase, index) => (
+        <div
+          id={`${modalId}-${useCase.id}`}
+          class="case-panel"
+          data-case-panel={useCase.id}
+          hidden={index !== 0}
+        >
+
+          {hasMultipleCases && (
+            <h3 class="case-panel-title">
+              {useCase.title}
+            </h3>
+          )}
+
+          <!-- El desafío -->
+          <section class="case-block">
+            <div class="case-heading">
+
+              <div class="case-icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="5" />
+                  <circle cx="12" cy="12" r="1" />
+                </svg>
+              </div>
+
+              <h3>El desafío</h3>
+
+            </div>
+
+            <p>{useCase.problem}</p>
+          </section>
+
+          <!-- Nuestra propuesta -->
+          <section class="case-block">
+            <div class="case-heading">
+
+              <div class="case-icon">
+                <ServiceIcon
+                  name="consulting"
+                  size={22}
+                />
+              </div>
+
+              <h3>Nuestra propuesta</h3>
+
+            </div>
+
+            <p>{useCase.solution}</p>
+          </section>
+
+          <!-- Beneficio esperado -->
+          <section class="case-benefit">
+            <div class="case-heading">
+
+              <div class="case-icon">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 17 6-6 4 4 8-9" />
+                  <path d="M15 6h6v6" />
+                </svg>
+              </div>
+
+              <h3>Beneficio esperado</h3>
+
+            </div>
+
+            <p>{useCase.benefit}</p>
+          </section>
+
+        </div>
+      ))}
+
+    </div>
+
+    <!-- Pie del modal -->
+    <footer class="modal-footer">
+
+      <div class="modal-footer-content">
+        <h3>
+          ¿Tu organización tiene una necesidad similar?
+        </h3>
+
+        <p>
+          Conversemos sobre una solución adaptada
+          a tus operaciones.
+        </p>
+      </div>
+
+      <div class="modal-footer-actions">
+
+        <button
+          type="button"
+          class="modal-action-secondary"
+          data-close-use-case
+        >
+          Volver a los servicios
+        </button>
+
+        <button
+          type="button"
+          class="modal-action"
+          data-contact-service={service.id}
+        >
+          Solicitar información
+          <span aria-hidden="true">→</span>
+        </button>
+
+      </div>
+
+    </footer>
+
+  </div>
+</dialog>
+
+<script>
+  const dialogs =
+    document.querySelectorAll<HTMLDialogElement>(
+      "[data-use-case-dialog]"
+    );
+
+  dialogs.forEach((dialog) => {
+
+    const trigger =
+      document.querySelector<HTMLElement>(
+        `[data-open-use-case="${dialog.id}"]`
+      );
+
+    const caseButtons =
+      dialog.querySelectorAll<HTMLButtonElement>(
+        "[data-select-case]"
+      );
+
+    const casePanels =
+      dialog.querySelectorAll<HTMLElement>(
+        "[data-case-panel]"
+      );
+
+    const modalBody =
+      dialog.querySelector<HTMLElement>(
+        ".modal-body"
+      );
+
+    const contactButton =
+      dialog.querySelector<HTMLButtonElement>(
+        "[data-contact-service]"
+      );
+
+    let previousOverflow = "";
+    let previousFocus: HTMLElement | null = null;
+    let pendingContactService: string | null = null;
+
+    // Seleccionar caso de uso
+
+    const selectCase = (caseId: string) => {
+
+      caseButtons.forEach((button) => {
+        const isSelected =
+          button.dataset.selectCase === caseId;
+
+        button.setAttribute(
+          "aria-pressed",
+          String(isSelected)
+        );
+      });
+
+      casePanels.forEach((panel) => {
+        panel.hidden =
+          panel.dataset.casePanel !== caseId;
+      });
+
+      if (modalBody) {
+        modalBody.scrollTop = 0;
+      }
+    };
+
+    // Navegación entre casos
+
+    caseButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+
+        const caseId = button.dataset.selectCase;
+
+        if (caseId) {
+          selectCase(caseId);
+        }
+
+      });
+    });
+
+    // Apertura del modal
+
+    trigger?.addEventListener("click", (event) => {
+
+      if (
+        event instanceof MouseEvent &&
+        (
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+      ) {
+        return;
+      }
+
+      if (dialog.open) return;
+
+      if (typeof dialog.showModal !== "function") {
+        return;
+      }
+
+      pendingContactService = null;
+      previousFocus = trigger;
+
+      previousOverflow =
+        document.documentElement.style.overflow;
+
+      const firstCase =
+        casePanels[0]?.dataset.casePanel;
+
+      if (firstCase) {
+        selectCase(firstCase);
+      }
+
+      dialog.showModal();
+      event.preventDefault();
+
+      document.documentElement.style.overflow =
+        "hidden";
+
+      if (modalBody) {
+        modalBody.scrollTop = 0;
+      }
+
+    });
+
+    // Cierre mediante controles
+
+    dialog
+      .querySelectorAll<HTMLButtonElement>(
+        "[data-close-use-case]"
+      )
+      .forEach((button) => {
+
+        button.addEventListener("click", () => {
+          dialog.close();
+        });
+
+      });
+
+    // Cierre mediante clic fuera del modal
+
+    dialog.addEventListener("click", (event) => {
+
+      if (event.target === dialog) {
+        dialog.close();
+      }
+
+    });
+
+    // Solicitud de información comercial
+
+    contactButton?.addEventListener("click", () => {
+
+      const serviceId =
+        contactButton.dataset.contactService;
+
+      if (!serviceId) return;
+
+      pendingContactService = serviceId;
+
+      dialog.close();
+
+    });
+
+    // Restauración y navegación después del cierre
+
+    dialog.addEventListener("close", () => {
+
+      document.documentElement.style.overflow =
+        previousOverflow;
+
+      const requestedService =
+        pendingContactService;
+
+      pendingContactService = null;
+
+      if (requestedService) {
+
+        const serviceSelect =
+          document.querySelector<HTMLSelectElement>(
+            "#contact-service"
+          );
+
+        const contactName =
+          document.querySelector<HTMLInputElement>(
+            "#contact-name"
+          );
+
+        const contactSection =
+          document.getElementById("contacto");
+
+        if (serviceSelect) {
+
+          const validService = Array.from(
+            serviceSelect.options
+          ).some(
+            (option) =>
+              option.value === requestedService
+          );
+
+          if (validService) {
+
+            serviceSelect.value = requestedService;
+
+            serviceSelect.dispatchEvent(
+              new Event("change", {
+                bubbles: true,
+              })
+            );
+
+          }
+
+        }
+
+        const reduceMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        if (contactSection) {
+
+          contactName?.focus({
+            preventScroll: true,
+          });
+
+          contactSection.scrollIntoView({
+            behavior: reduceMotion
+              ? "instant"
+              : "smooth",
+            block: "start",
+          });
+
+          previousFocus = null;
+          return;
+
+        }
+
+      }
+
+      previousFocus?.focus({
+        preventScroll: true,
+      });
+
+      previousFocus = null;
+
+    });
+
+  });
+</script>
+
+<style>
+  /* ==================================================
+     1. CONTENEDOR PRINCIPAL DEL MODAL
+     ================================================== */
+  .use-case-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(720px, calc(100% - 2rem));
+    max-width: 720px;
+    max-height: 88dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-white);
+    color: var(--color-text);
+    box-shadow: 0 24px 80px rgba(16, 42, 67, 0.25);
+    overflow: hidden;
+  }
+
+  .use-case-dialog:not([open]) {
+    display: none;
+  }
+
+  .use-case-dialog::backdrop {
+    background: rgba(10, 25, 41, 0.75);
+  }
+
+  .modal-layout {
+    display: flex;
+    flex-direction: column;
+    max-height: 88dvh;
+    min-height: 0;
+  }
+
+  /* ==================================================
+     2. ENCABEZADO DEL MODAL
+     ================================================== */
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-shrink: 0;
+    gap: 1rem;
+    padding: 1.75rem 2rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-white);
+  }
+
+  .modal-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-secondary);
+  }
+
+  .modal-eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--color-secondary);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .modal-header h2 {
+    margin: 0 0 0.5rem;
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    line-height: 1.3;
+  }
+
+  .modal-description {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-background);
+    color: var(--color-primary);
+    font-size: 1.6rem;
+    cursor: pointer;
+  }
+
+  .modal-close:hover {
+    background: #e4edf2;
+  }
+
+  /* ==================================================
+     3. CONTENIDO DESPLAZABLE
+     ================================================== */
+
+  .modal-body {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.75rem 2rem;
+  }
+
+  /* ==================================================
+     4. SELECTOR DE CASOS DE USO — UX-003
+     ================================================== */
+
+  .case-selector {
+    display: grid;
+    gap: 0.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .case-selector-label {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .case-options {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .case-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-white);
+    color: var(--color-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .case-option:hover {
+    border-color: var(--color-secondary);
+  }
+
+  .case-option[aria-pressed="true"] {
+    border-color: var(--color-secondary);
+    background: var(--color-background);
+    font-weight: 700;
+  }
+
+  .case-option-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--color-secondary);
+    border-radius: 50%;
+  }
+
+  .case-option[aria-pressed="true"]
+  .case-option-indicator::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-secondary);
+  }
+
+  /* ==================================================
+     5. PANEL DEL CASO SELECCIONADO — UX-003
+     ================================================== */
+
+  .case-panel {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .case-panel[hidden] {
+    display: none;
+  }
+
+  .case-panel-title {
+    margin: 0;
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    line-height: 1.4;
+  }
+
+  /* ==================================================
+     6. DESAFÍO, PROPUESTA Y BENEFICIO
+     ================================================== */
+
+  .case-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .case-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-secondary);
+  }
+
+  .case-heading h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .case-block p,
+  .case-benefit p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.75;
+  }
+
+  .case-benefit {
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-secondary);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+  }
+
+  /* ==================================================
+     7. PIE COMERCIAL DEL MODAL — UX-004
+     ================================================== */
+
+  .modal-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    gap: 1rem;
+    padding: 1.25rem 2rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-white);
+  }
+
+  .modal-footer-content {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .modal-footer-content h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .modal-footer-content p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .modal-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* ==================================================
+     8. ACCIÓN COMERCIAL PRINCIPAL
+     ================================================== */
+
+  .modal-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: var(--radius-sm);
+    background: var(--color-secondary);
+    color: var(--color-white);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-action:hover {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  /* ==================================================
+     9. ACCIÓN SECUNDARIA
+     ================================================== */
+
+  .modal-action-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-secondary);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-action-secondary:hover {
+    background: var(--color-background);
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  /* ==================================================
+     10. ACCESIBILIDAD
+     ================================================== */
+
+  .use-case-dialog button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* ==================================================
+     11. DISEÑO RESPONSIVE
+     ================================================== */
+
+  @media (max-width: 640px) {
+
+    .use-case-dialog {
+      width: calc(100% - 1rem);
+      max-height: 92dvh;
+      border-radius: 12px;
+    }
+
+    .modal-layout {
+      max-height: 92dvh;
+    }
+
+    /* Encabezado */
+
+    .modal-header {
+      padding: 1rem;
+      gap: 0.75rem;
+    }
+
+    .modal-heading {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .modal-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    /* Contenido */
+
+    .modal-body {
+      padding: 1rem;
+      gap: 1.25rem;
+    }
+
+    /* Selector de casos */
+
+    .case-selector {
+      padding-bottom: 1rem;
+    }
+
+    .case-option {
+      padding: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .case-panel {
+      gap: 1.25rem;
+    }
+
+    .case-panel-title {
+      font-size: 1.1rem;
+    }
+
+    /* Beneficio esperado */
+
+    .case-benefit {
+      padding: 1rem;
+    }
+
+    /* Pie comercial */
+
+    .modal-footer {
+      gap: 0.75rem;
+      padding: 1rem;
+    }
+
+    .modal-footer-content h3 {
+      font-size: 0.95rem;
+    }
+
+    .modal-footer-content p {
+      font-size: 0.8rem;
+    }
+
+    .modal-footer-actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.6rem;
+    }
+
+    .modal-action,
+    .modal-action-secondary {
+      width: 100%;
+      text-align: center;
+    }
+
+  }
+
+  /* ==================================================
+     12. PANTALLAS CON ALTURA REDUCIDA
+     ================================================== */
+
+  @media (max-height: 600px) {
+
+    .modal-layout {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .modal-body {
+      flex: 0 0 auto;
+      overflow-y: visible;
+    }
+
+    .modal-header,
+    .modal-footer {
+      padding: 0.75rem 1rem;
+    }
+
+  }
+</style>
+

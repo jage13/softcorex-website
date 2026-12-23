@@ -1,6 +1,8 @@
 ---
 import { services } from "../../data/services";
 import { useCases } from "../../data/useCases";
+import ServiceIcon from "../ui/ServiceIcon.astro";
+import UseCaseModal from "../ui/UseCaseModal.astro";
 
 const primaryUseCaseByService: Record<string, string> = {
   S01: "CU04",
@@ -12,13 +14,17 @@ const primaryUseCaseByService: Record<string, string> = {
   S07: "CU05",
 };
 
-// Relaciona cada servicio con su primer caso de uso disponible.
-const getRelatedCase = (serviceId: string) => {
-  const caseId = primaryUseCaseByService[serviceId];
+const getRelatedCases = (serviceId: string) => {
+  const primaryId = primaryUseCaseByService[serviceId];
 
-  return useCases.find(
-    (useCase) => useCase.id === caseId
-  );
+  return useCases
+    .filter((useCase) =>
+      useCase.serviceIds.includes(serviceId)
+    )
+    .sort((a, b) =>
+      Number(b.id === primaryId) -
+      Number(a.id === primaryId)
+    );
 };
 ---
 
@@ -44,13 +50,15 @@ const getRelatedCase = (serviceId: string) => {
     <!-- Catálogo de servicios -->
     <div class="services-grid">
       {services.map((service) => {
-        const relatedCase = getRelatedCase(service.id);
+      const relatedCases = getRelatedCases(service.id);
+      const modalId =
+      `use-case-dialog-${service.id.toLowerCase()}`;
 
         return (
           <article class="service-card">
 
             <div class="service-number">
-              {service.id}
+               <ServiceIcon name={service.icon} size={28} />
             </div>
 
             <h3>{service.title}</h3>
@@ -65,17 +73,22 @@ const getRelatedCase = (serviceId: string) => {
               ))}
             </ul>
 
-            {relatedCase && (
-              <a
-                href={`#caso-${relatedCase.id.toLowerCase()}`}
+            {relatedCases.length > 0 && (
+              <button
+                type="button"
                 class="service-link"
-                aria-label={`Ver caso de uso relacionado con ${service.title}`}
+                data-open-use-case={modalId}
+                aria-haspopup="dialog"
+                aria-controls={modalId}
+                aria-label={`Ver casos de uso relacionados con ${service.title}`}
               >
-                Ver caso de uso
-                <span aria-hidden="true">→</span>
-              </a>
-            )}
+                {relatedCases.length === 1
+                  ? "Ver caso de uso"
+                  : "Ver casos de uso"}
 
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
           </article>
         );
       })}
@@ -83,7 +96,18 @@ const getRelatedCase = (serviceId: string) => {
 
   </div>
 </section>
+{
+  services.map((service) => {
+    const relatedCases = getRelatedCases(service.id);
 
+    return relatedCases.length > 0 && (
+      <UseCaseModal
+        service={service}
+        useCases={relatedCases}
+      />
+    );
+  })
+}
 <style>
   .services-section {
     padding-block: 6rem;
@@ -147,15 +171,16 @@ const getRelatedCase = (serviceId: string) => {
     box-shadow: 0 14px 35px rgba(16, 42, 67, 0.08);
   }
 
-  .service-number {
-    width: fit-content;
-    padding: 0.5rem 0.8rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-background);
-    color: var(--color-secondary);
-    font-weight: 800;
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
+  .service-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-secondary);
   }
 
   h3 {
@@ -208,6 +233,22 @@ const getRelatedCase = (serviceId: string) => {
   .service-link:hover span {
     transform: translateX(4px);
   }
+
+  button.service-link {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.service-link:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
 
   /* Tablet */
   @media (max-width: 1000px) {

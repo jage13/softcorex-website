@@ -42,7 +42,27 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
 
         <div class="contact-details">
           <div class="detail">
-            <span class="detail-number">01</span>
+            <span class="detail-icon" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
+                8.5 8.5 0 0 1-7.6 4.7
+                8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
+                a8.4 8.4 0 0 1-.9-3.8
+                8.5 8.5 0 0 1 4.7-7.6
+                8.4 8.4 0 0 1 3.8-.9h.5
+                a8.5 8.5 0 0 1 8 8z" />
+              <path d="M8 10h8M8 14h5" />
+            </svg>
+          </span>
             <div>
               <h4>Describe tu necesidad</h4>
               <p>
@@ -53,7 +73,25 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
           </div>
 
           <div class="detail">
-            <span class="detail-number">02</span>
+
+          <span class="detail-icon" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="8" y="3" width="8" height="4" rx="1" />
+              <path d="M16 5h2a2 2 0 0 1 2 2v13
+                a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7
+                a2 2 0 0 1 2-2h2" />
+              <path d="m9 14 2 2 4-4" />
+            </svg>
+          </span>
             <div>
               <h4>Revisamos tu consulta</h4>
               <p>
@@ -64,7 +102,25 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
           </div>
 
           <div class="detail">
-            <span class="detail-number">03</span>
+
+          <span class="detail-icon" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="6" cy="18" r="2" />
+              <path d="M8 18h7a4 4 0 0 0 0-8h-5
+                a3 3 0 0 1 0-6h10" />
+              <path d="m17 1 3 3-3 3" />
+            </svg>
+          </span>
+
             <div>
               <h4>Definimos cómo avanzar</h4>
               <p>
@@ -88,7 +144,7 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
           tu consulta.
         </p>
 
-        <form id="contact-form">
+        <form id="contact-form" method="post">
           <div class="form-row">
             <div class="field">
               <label for="contact-name">
@@ -226,44 +282,42 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
               <span class="required-mark" aria-hidden="true"> *</span>
             </div>
           </div>
-
           <button
-            type="submit"
+            type="submit" disabled
             class="submit-button"
           >
             Enviar consulta
             <span aria-hidden="true">→</span>
           </button>
-
           <p
             id="contact-status"
             class="form-status"
             role="status"
             aria-live="polite"
           ></p>
-
           <p class="form-disclaimer">
             Los campos marcados con * son obligatorios.
-            El envío electrónico estará disponible
-            cuando se habilite el servicio de recepción.
+            Utilizaremos la información proporcionada
+            para atender tu consulta.
           </p>
         </form>
+        <noscript>
+          <p class="contact-noscript">
+            Para enviar una consulta mediante este formulario,
+            es necesario habilitar JavaScript en tu navegador.
+          </p>
+        </noscript>
       </div>
     </div>
   </div>
 </section>
 <PrivacyModal />
-
-
 <script>
   import { submitContactForm } from "../../lib/contact";
-
   const FORM_ENDPOINT = "https://formspree.io/f/xqppdykd";
-
   const form = document.querySelector<HTMLFormElement>(
     "#contact-form"
   );
-
   const status = document.querySelector<HTMLElement>(
     "#contact-status"
   );
@@ -272,64 +326,107 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
     'button[type="submit"]'
   );
 
-  form?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  const consentInput = form?.querySelector<HTMLInputElement>(
+    "#contact-consent"
+  );
+  let isSubmitting = false;
+  // Personalización de la validación del consentimiento
+  consentInput?.addEventListener("invalid", () => {
+    consentInput.setCustomValidity(
+      consentInput.checked
+        ? ""
+        : "Marca esta casilla para autorizar el tratamiento de tus datos personales y continuar."
+    );
+  });
 
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
+  consentInput?.addEventListener("change", () => {
+    consentInput.setCustomValidity("");
+  });
 
-    if (!status) return;
+  form?.addEventListener("reset", () => {
+    consentInput?.setCustomValidity("");
+  });
 
-    const formData = new FormData(form);
+  // Procesamiento del formulario
+form?.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-    const data = {
-      name: String(formData.get("name") ?? ""),
-      company: String(formData.get("company") ?? ""),
-      email: String(formData.get("email") ?? ""),
-      service: String(formData.get("service") ?? ""),
-      message: String(formData.get("message") ?? ""),
-      consent: formData.get("consent") === "on",
-      website: String(formData.get("website") ?? ""),
-    };
+  // Prevent concurrent submissions.
+  if (isSubmitting) {
+    return;
+  }
 
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+
+  if (!status) return;
+
+  const formData = new FormData(form);
+
+  const data = {
+    name: String(formData.get("name") ?? ""),
+    company: String(formData.get("company") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    service: String(formData.get("service") ?? ""),
+    message: String(formData.get("message") ?? ""),
+    consent: formData.get("consent") === "on",
+    website: String(formData.get("website") ?? ""),
+  };
+  // Lock the form before starting the request.
+  isSubmitting = true;
+  try {
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.textContent = "Enviando consulta...";
     }
 
+    status.classList.remove("is-success", "is-error");
     status.textContent = "Procesando tu consulta...";
 
-    try {
-      const result = await submitContactForm(
-        FORM_ENDPOINT,
-        data
-      );
+    const result = await submitContactForm(
+      FORM_ENDPOINT,
+      data
+    );
 
-      status.textContent = result.message;
-      
-      status.classList.toggle(
-        "is-success",
-        result.success
-      );
+    status.textContent = result.message;
 
-      status.classList.toggle(
-        "is-error",
-        !result.success
-      );
+    status.classList.toggle(
+      "is-success",
+      result.success
+    );
 
-      if (result.success) {
-        form.reset();
-      }
-  
-    } finally {
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = "Enviar consulta →";
-      }
+    status.classList.toggle(
+      "is-error",
+      !result.success
+    );
+
+    if (result.success) {
+      form.reset();
     }
-  });
+  } catch {
+    status.classList.remove("is-success");
+    status.classList.add("is-error");
+
+    status.textContent =
+      "Ocurrió un error inesperado. Intenta nuevamente.";
+  } finally {
+    // Release the lock regardless of the result.
+    isSubmitting = false;
+
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Enviar consulta →";
+    }
+  }
+});
+
+  // Enable submission after initializing form controls.
+  if (form && status && submitButton && consentInput) {
+    submitButton.disabled = false;
+  }
+
 </script>
 
 <style>
@@ -343,7 +440,6 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
     max-width: 800px;
     margin-bottom: 3.5rem;
   }
-
   .eyebrow,
   .info-eyebrow {
     margin: 0;
@@ -417,18 +513,25 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
     gap: 1rem;
   }
 
-  .detail-number {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 42px;
-    height: 42px;
-    border: 1px solid var(--color-accent);
-    border-radius: 50%;
-    color: var(--color-accent);
-    font-size: 0.85rem;
-    font-weight: 800;
-  }
+ /* Iconografía del primer contacto */
+
+.detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(57, 198, 189, 0.25);
+  border-radius: var(--radius-sm);
+  background: rgba(57, 198, 189, 0.10);
+  color: var(--color-accent);
+}
+
+.detail-icon svg {
+  display: block;
+  flex-shrink: 0;
+}
 
   .detail h4 {
     margin: 0 0 0.5rem;
@@ -689,6 +792,15 @@ import PrivacyModal from "../forms/PrivacyModal.astro";
     opacity: 0.65;
     cursor: not-allowed;
   }
-
+  .contact-noscript {
+    margin-top: 1rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
 
 </style>
